@@ -9,13 +9,13 @@ description: >-
 description_zh: 数学建模竞赛全流程助手——从赛题分析到可提交论文
 description_en: Full-pipeline math modeling competition assistant, from problem analysis to submittable paper
 category: Education
-version: 0.4.1
+version: 0.4.4
 author: Antor & Iris
 ---
 
 # math-modeling · 数学建模竞赛助手
 
-> **当前状态**：v0.4.1 竞争力强化期。9 个模块 + norms 速查库已齐备；已融入外部四 skill 的差异化设定——参考文献真实核验链（paper-search）、两遍绘图法与高级图表菜单（mma-paper）、示意图工程化纪律与自检闭环（paper-diagram）、绘图质量基线（mathmodel-figure-templates）。本 skill 作为执行者照办的操作指南（SOP）。
+> **当前状态**：v0.4.4 竞争力强化期。9 个模块 + norms 速查库已齐备；已融入外部四 skill 的差异化设定——参考文献真实核验链（paper-search）、两遍绘图法与高级图表菜单（mma-paper）、示意图工程化纪律与自检闭环（paper-diagram）、绘图质量基线（mathmodel-figure-templates）。本 skill 作为执行者照办的操作指南（SOP）。
 
 > **定位**：一套可独立分发的数学建模竞赛全流程 **SOP 指南**。只把需要做的步骤完整写清楚，执行者照章办事即可；本 skill 不自行运行代码、不探测环境、不依赖特定 harness，也不要求 skill 本身预先具备任何运行环境。
 > **原则**：不凭空捏造方法论；所有规范、防错、选型知识必须有据可查（来源标注 [S]/[U]/[V]）；执行者在实际执行中发现本文档与赛事官方要求冲突时，一律以官方当年通知为准并在记录中注明。
@@ -25,7 +25,7 @@ author: Antor & Iris
 ## 执行方式（SOP 约定）
 
 - 本 skill 是给执行者的**操作指南**：每一步该做什么、产出什么、按什么规则检查，都已写在各模块中；执行者按模块顺序照办即可。
-- 执行者开工时，**第一步先按 08 模块的环境探测流程**记录运行环境，缺什么装什么，结果写入 plan.md。
+- 执行者开工时，**第 0 步先装载环境（必做）**：运行 `scripts/env_setup.sh`（skill 自带的**环境装载脚本**），它会自动探测并安装论文排版所需的一切——XeLaTeX 工具链、中文字体、ctex/gbt7714 等宏包，把内置国赛 LaTeX 工程复制到工作目录 `latex_project/`，并生成 `ENV_REPORT.md` 环境清单。装载完成后按报告决定排版路径（见 06「论文排版（必做）」、08 决策流程）。
 - 执行者不得跳过任何已标为"必做"的步骤，也不得在未写入产出的情况下直接交付。
 - 模块中标注 [S] 的条目来自调研、[U] 来自用户资料、[V] 来自实际验证；执行者引用时保持标注。
 
@@ -61,6 +61,15 @@ author: Antor & Iris
 - 与数学建模竞赛无关的通用文档排版。
 
 ## 启动流程
+
+### Step 0 环境装载（必做）
+
+> 任何 agent 读取本 skill 后，**第一步运行环境装载脚本**，把论文排版所需工具链自动备齐，开箱即用。
+
+1. 运行：`bash scripts/env_setup.sh`（本 skill 自带的脚本；`--check` 只探测不安装）。
+2. 脚本会：探测/自动安装 XeLaTeX + latexmk + 中文字体（fonts-noto-cjk）+ ctex/gbt7714 等宏包；把 `templates/guosai/latex/` 复制为工作目录下的 `latex_project/`；生成 `ENV_REPORT.md`。
+3. 读取 `ENV_REPORT.md`，把关键结论写入 `plan.md`（TeX 是否可用、gbt7714 是否可用、是否降级）。
+4. 环境装载失败不影响建模工作流：照常推进 01-07，仅在 06 排版阶段按 08 决策流程降级并留痕。
 
 ### Step 1 询问偏好（只问影响流程的问题）
 
@@ -103,6 +112,7 @@ author: Antor & Iris
 - 数值可追溯：论文中每个数值必须能追溯到 `RESULTS_REPORT.md` 或结果数据文件，禁止在写作阶段重新估算。
 - 图表分工：数据图（折线/柱状/热力/箱线等）归 04；非数据图（路线图/流程图/架构图）归 05，不重复绘制。
 - 写作独立：06 只基于真实结果写作，不编造数值结论；正文不得出现内部文件名、目录名、工作流痕迹。
+- 排版边界：国赛论文**默认用内置 LaTeX 工程排版**（06「论文排版（必做）」、08 决策流程）——像数模论文是硬要求，禁止自由排版（Markdown 直出/纯 Word 自由样式）交付；降级必须留痕并对齐版式底线，由 07 版式验收把关。
 - 验证兜底：07 发现硬错误必须修复后重验；发现模型层错误则标记"需返回前序阶段"。
 
 ## 多角色协作模式（可选）
@@ -118,7 +128,7 @@ author: Antor & Iris
 
 ## 模板族
 
-论文模板按赛事类型组织在 `templates/` 下（`templates/README.md` 有总览）。国赛（CUMCM）模板族 `templates/guosai/` 已按 2025 修订稿填充，启动时按 Step 1 确定的赛事类型选择对应模板族。其中 **可编译 LaTeX 工程** 在 `templates/guosai/latex/`（document.tex + cumcmthesis.cls + texfile/ 分节），默认已按 2025 修订稿处理（不要目录、摘要页起阿拉伯页码、关键词加粗），冲突裁决见其 README.md。
+论文模板按赛事类型组织在 `templates/` 下（`templates/README.md` 有总览）。国赛（CUMCM）模板族 `templates/guosai/` 已按 2025 修订稿填充，启动时按 Step 1 确定的赛事类型选择对应模板族。其中 **可编译 LaTeX 工程** 在 `templates/guosai/latex/`（document.tex + cumcmthesis.cls + texfile/ 分节），默认已按 2025 修订稿处理（不要目录、摘要页起阿拉伯页码、关键词加粗），冲突裁决见其 README.md。**国赛论文默认在此工程上排版**（见 06「论文排版（必做）」），保证"latex 完整格式正确美观"，不以 Typst/Word 自由排版代替。
 
 ## 内置资源
 

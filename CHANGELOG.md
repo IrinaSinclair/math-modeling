@@ -5,6 +5,40 @@
 
 ---
 
+## v0.4.4（2026-08-20）— 环境装载脚本：agent 读 skill 即可自动备齐一切
+
+- 需求：Antor 希望「其他 agent 读取 skill 后，能够开始装载一切相关必要」——即开箱即用，不靠各 agent 自行判断。
+- 新增 `scripts/env_setup.sh`（环境装载脚本）：
+  - 探测 XeLaTeX/latexmk、中文字体、ctex/fancyhdr/titlesec/multicol/siunitx/booktabs/gbt7714 宏包、Python 绘图/数值库；
+  - `--install`（默认，root）自动 apt 安装 `texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-publishers fonts-noto-cjk latexmk`；`--check` 只探测；
+  - 把 `templates/guosai/latex/` 复制为工作目录 `latex_project/`；
+  - 生成 `ENV_REPORT.md` 环境清单，供 06/08 排版决策使用。
+- SKILL.md：启动流程新增「Step 0 环境装载（必做）」，执行方式段同步指向脚本；
+- 08 模块：标准环境探测流程统一为「先跑 env_setup.sh → 读 ENV_REPORT.md → 写入 plan.md」，保留手动探测命令作复核。
+- 排版降级仍受 06/08 约束：装不上 LaTeX 时降级须留痕对齐版式底线。
+
+---
+
+## v0.4.3（2026-08-20）— 排版本位：国赛论文默认用内置 LaTeX 工程
+
+- 背景：Antor 反馈 agent 依据 skill 产出的论文排版凌乱、不像数模论文；要求参考 mma-paper 的排版说明。
+- mma-paper 排版说明复盘：工作流第一步「把内置 CUMCM LaTeX 模板 assets/template/ 完整复制到工作目录」，核心硬要求「论文 latex 完整格式正确美观」——排版不是自由发挥，是**基于官方模板工程写作**。
+- 修复（对齐 mma-paper 哲学 + 2025 修订稿裁决原则）：
+  - 06 新增「**论文排版（必做）**」：默认复制 templates/guosai/latex/ 到项目、document.tex 填题号、texfile 分节写作、book.bib 核验链、XeLaTeX 编译流程；给出「版式底线」（页序/页码/页边距/编号连续），禁止自由排版交付；降级须留痕对齐。
+  - 08 排版决策优先级调整：**LaTeX 第一优先**（原 Typst 优先），Typst/Word 仅作降级并须对齐版式底线。
+  - 07 新增「**版式规范（像数模论文）**」验收项：页序/页边距/编号连续性/模板字体，降级留痕检查。
+  - SKILL.md 阶段边界新增「排版边界」硬约束 + 模板族章节明确默认 LaTeX 工程；norms §6 加「排版默认」条。
+
+---
+
+## v0.4.2（2026-08-20）— 新增「括号克制」写作规范
+
+- 收到 Antor 核对请求：0 数据清洗 / 1 模型少而精演进 / 2 特殊名词+删图+20页 / 3 减少括号——前三条已覆盖，第 3 条缺失，补齐。
+- 新增写作规范「**括号克制**」：不必要处减少括号使用，能用句读/句子重排表达就删括注；避免"英文缩写（中文释义）（补充说明）"括注堆叠；缩写首现以"全称（缩写）"一次交代后不再反复括注。
+- 落点三处：06 写作硬规范 / norms §8 写作要点速查 / 07 内容检查（验收项）。来源 [U]（用户补充）。
+
+---
+
 ## v0.4.1（2026-08-19）— LaTeX 工程收编 + 全量冲突审计
 
 ### 收编 CUMCM LaTeX 工程
